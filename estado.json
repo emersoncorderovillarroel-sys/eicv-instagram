@@ -1,5 +1,5 @@
 {
-  "next_index": 29,
+  "next_index": 30,
   "published": [
     {
       "item": 1,
@@ -145,11 +145,11 @@
       "item": 29,
       "media_id": "18135958531824159",
       "published_at": "2026-12-05T21:13:12.090020+00:00"
+    },
+    {
+      "item": 30,
+      "media_id": "17993272728117259",
+      "published_at": "2026-12-06T21:10:01.665803+00:00"
     }
-  ],
-  "pending": {
-    "index": 29,
-    "container_id": "17995522994908152",
-    "phase": "publishing"
-  }
+  ]
 }
