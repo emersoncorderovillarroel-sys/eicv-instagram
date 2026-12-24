@@ -163,7 +163,7 @@ def ejecutar(mode, root=ROOT, api=None, persist=escribir_estado, image_check=com
         return
     local_now = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo('America/Santiago'))
     today = local_now.date().isoformat()
-    if mode == 'publicar' and today in {'2026-12-25', '2027-01-01'}:
+    if mode == 'publicar' and today == '2027-01-01':
         print(f'Publicación suspendida para {today} por instrucción de EICV.')
         return
     if mode == 'publicar' and 'publish_date' in posts[idx]:
