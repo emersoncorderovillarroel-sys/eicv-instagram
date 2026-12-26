@@ -4,7 +4,7 @@ from pathlib import Path
 import reels
 from publicar import ErrorSeguro
 
-TARDE = datetime(2026, 12, 28, 22, 41, tzinfo=timezone.utc)  # 19:41 en Chile
+MANANA = datetime(2026, 12, 28, 12, 41, tzinfo=timezone.utc)  # 9:41 en Chile
 
 
 class Api:
@@ -28,14 +28,14 @@ class Pruebas(unittest.TestCase):
     def tearDown(self): self.t.cleanup()
     def cal(self, ok): return [{'item': 1, 'publish_date': '2026-12-28', 'aprobado': ok, 'caption': 'a', 'portada_ms': 1}]
     @unittest.mock.patch.dict(os.environ, {'PUBLIC_BASE_URL': 'https://ejemplo.cl'})
-    def pub(self, api, ok=True, now=TARDE): return reels.publicar(api, self.d, self.cal(ok), now, lambda *a: True, lambda s: None)
+    def pub(self, api, ok=True, now=MANANA): return reels.publicar(api, self.d, self.cal(ok), now, lambda *a: True, lambda s: None)
     def test_sin_aprobar_no_publica(self):
         a = Api(); self.assertIsNone(self.pub(a, False)); self.assertEqual(a.pasos, [])
     def test_fuera_de_hora(self):
-        a = Api(); self.assertIsNone(self.pub(a, True, TARDE.replace(hour=12))); self.assertEqual(a.pasos, [])
-    def test_antes_de_fecha(self): self.assertIsNone(self.pub(Api(), True, TARDE.replace(day=27)))
+        a = Api(); self.assertIsNone(self.pub(a, True, MANANA.replace(hour=22))); self.assertEqual(a.pasos, [])
+    def test_antes_de_fecha(self): self.assertIsNone(self.pub(Api(), True, MANANA.replace(day=27)))
     def test_publica_una_vez(self):
-        self.assertEqual(self.pub(Api()), '99'); a = Api(); self.assertIsNone(self.pub(a)); self.assertIsNone(self.pub(a, True, TARDE.replace(day=29))); self.assertEqual(a.pasos, [])
+        self.assertEqual(self.pub(Api()), '99'); a = Api(); self.assertIsNone(self.pub(a)); self.assertIsNone(self.pub(a, True, MANANA.replace(day=29))); self.assertEqual(a.pasos, [])
     def test_envio_incierto_bloquea(self):
         with self.assertRaises(ErrorSeguro): self.pub(Api(falla=True))
         a = Api()

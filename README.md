@@ -42,4 +42,4 @@ Frecuencia diaria a las **10:00 de Chile**. Todas las imágenes son recreaciones
 
 ## Reels
 
-`reels.yml` se ejecuta cada hora. Copia los últimos seis reels del perfil a la rama `reels-sitio`, desde donde los lee www.eicvconsultores.cl. También publica los reels de `reels_calendario.json` que tengan `"aprobado": true`, uno por día desde las 19:00 de Chile a partir de su fecha. Los videos están en `docs/reels`. Si un envío queda sin confirmar, se bloquea para evitar duplicados: revisar el perfil y corregir `estado_reels.json` en la rama `reels-sitio`.
+`reels.yml` se ejecuta cada hora. Copia los últimos seis reels del perfil a la rama `reels-sitio`, desde donde los lee www.eicvconsultores.cl. También publica los reels de `reels_calendario.json` que tengan `"aprobado": true`, uno por día entre las 9:00 y las 13:00 de Chile a partir de su fecha. Los videos están en `docs/reels`. Si un envío queda sin confirmar, se bloquea para evitar duplicados: revisar el perfil y corregir `estado_reels.json` en la rama `reels-sitio`.

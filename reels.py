@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent
 CHILE = ZoneInfo('America/Santiago')
 MAX = 6
 LIMITE = 60 * 1024 * 1024
-HORA = 19  # hora de Chile desde la que se publica un reel aprobado
+HORA, HORA_FIN = 9, 13  # horario de Chile en que se publica un reel aprobado
 
 
 def leer(path, vacio):
@@ -91,9 +91,9 @@ def sincronizar(api, datos, descargar=bajar):
 
 
 def pendiente(cal, estado, now):
-    """Reel aprobado que corresponde publicar ahora: uno por día, desde las 19:00 de Chile."""
+    """Reel aprobado que corresponde publicar ahora: uno por día, entre las 9:00 y las 13:00 de Chile."""
     local = now.astimezone(CHILE)
-    if not HORA <= local.hour < 22:
+    if not HORA <= local.hour < HORA_FIN:
         return None
     if any(datetime.fromisoformat(x['published_at']).astimezone(CHILE).date() == local.date() for x in estado['published']):
         return None
