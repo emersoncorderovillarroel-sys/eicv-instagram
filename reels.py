@@ -136,6 +136,20 @@ def publicar(api, datos, cal, now, persistir=guardar, espera=time.sleep):
     return media['id']
 
 
+def revisar_vencimiento(api, token, now):
+    """Avisa con anticipación si el token va a vencer. Solo imprime la fecha."""
+    try:
+        d = api.solicitar('GET', 'debug_token', {'input_token': token}).get('data', {})
+    except ErrorSeguro:
+        print('Vencimiento del token: Meta no lo informó.')
+        return None
+    fechas = {'token': d.get('expires_at'), 'acceso a datos': d.get('data_access_expires_at')}
+    for k, v in fechas.items():
+        print(f'Vencimiento ({k}):', datetime.fromtimestamp(v, CHILE).date().isoformat() if v else 'sin vencimiento')
+    dias = [(v - now.timestamp()) / 86400 for v in fechas.values() if v]
+    return min(dias) if dias else None
+
+
 def main():
     datos = Path(os.environ['DATOS'])
     api = Instagram(os.environ['IG_ACCESS_TOKEN'], os.environ['IG_USER_ID'], 'eicvconsultores',
@@ -149,6 +163,11 @@ def main():
             fallo = e  # la copia para el sitio continúa aunque falle una publicación
     sincronizar(api, datos)
     guardar(datos, 'Actualizar reels para el sitio web')
+    ahora = datetime.now(timezone.utc)
+    dias = revisar_vencimiento(api, os.environ['IG_ACCESS_TOKEN'], ahora)
+    # Un aviso al día (GitHub envía correo cuando una ejecución falla)
+    if dias is not None and dias < 10 and ahora.astimezone(CHILE).hour == 9:
+        raise ErrorSeguro(f'El token de Instagram vence en {max(0, int(dias))} días. Hay que generar uno nuevo y reemplazar el secreto IG_ACCESS_TOKEN.')
     if fallo:
         raise fallo
 

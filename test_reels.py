@@ -1,10 +1,9 @@
-import json, os, tempfile, unittest
+import json, os, tempfile, unittest, unittest.mock
 from datetime import datetime, timezone
 from pathlib import Path
 import reels
 from publicar import ErrorSeguro
 
-os.environ.setdefault('PUBLIC_BASE_URL', 'https://ejemplo.cl')
 TARDE = datetime(2026, 12, 28, 22, 41, tzinfo=timezone.utc)  # 19:41 en Chile
 
 
@@ -28,6 +27,7 @@ class Pruebas(unittest.TestCase):
     def setUp(self): self.t = tempfile.TemporaryDirectory(); self.d = Path(self.t.name)
     def tearDown(self): self.t.cleanup()
     def cal(self, ok): return [{'item': 1, 'publish_date': '2026-12-28', 'aprobado': ok, 'caption': 'a', 'portada_ms': 1}]
+    @unittest.mock.patch.dict(os.environ, {'PUBLIC_BASE_URL': 'https://ejemplo.cl'})
     def pub(self, api, ok=True, now=TARDE): return reels.publicar(api, self.d, self.cal(ok), now, lambda *a: True, lambda s: None)
     def test_sin_aprobar_no_publica(self):
         a = Api(); self.assertIsNone(self.pub(a, False)); self.assertEqual(a.pasos, [])
