@@ -1,0 +1,44 @@
+name: Reels EICV
+# Cada hora copia los reels del perfil para www.eicvconsultores.cl y publica los reels con "aprobado": true.
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [reels.py, .github/workflows/reels.yml]
+permissions:
+  contents: write
+concurrency:
+  group: eicv-reels
+  cancel-in-progress: false
+jobs:
+  reels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verificar protecciones
+        run: python -m unittest -v test_reels.py
+      - name: Preparar rama de datos
+        run: |
+          git config --global user.name 'EICV Social Bot'
+          git config --global user.email 'actions@users.noreply.github.com'
+          if git ls-remote --exit-code --heads origin reels-sitio >/dev/null; then
+            git fetch --depth 1 origin reels-sitio
+            git worktree add --detach ../datos FETCH_HEAD
+          else
+            git worktree add --detach ../datos
+            cd ../datos && git checkout --orphan reels-sitio && git rm -rfq . && git commit --allow-empty -qm 'Datos de reels para el sitio web'
+          fi
+      - name: Actualizar reels
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: '17841457244538530'
+          IG_API_BASE: ${{ vars.IG_API_BASE || 'auto' }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v26.0' }}
+          PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+        run: DATOS="$(realpath ../datos)" python reels.py

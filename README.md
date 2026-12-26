@@ -39,3 +39,7 @@ Frecuencia diaria a las **10:00 de Chile**. Todas las imágenes son recreaciones
 | **04. Tres hábitos para trabajar más seguro**<br>![Publicación 04](docs/posts/04.jpg) | **05. El EPP es la última barrera**<br>![Publicación 05](docs/posts/05.jpg) | **06. Cada empresa tiene riesgos distintos**<br>![Publicación 06](docs/posts/06.jpg) |
 | **07. Una inspección debe generar acciones**<br>![Publicación 07](docs/posts/07.jpg) | **08. Capacitar no es solo firmar asistencia**<br>![Publicación 08](docs/posts/08.jpg) | **09. ¿Cuándo revisaste tus vías de evacuación?**<br>![Publicación 09](docs/posts/09.jpg) |
 | **10. Antes de usar una máquina, verifica**<br>![Publicación 10](docs/posts/10.jpg) | **11. La mejora continua se mide**<br>![Publicación 11](docs/posts/11.jpg) | **12. Gestionamos prevención en tu empresa**<br>![Publicación 12](docs/posts/12.jpg) |
+
+## Reels
+
+`reels.yml` se ejecuta cada hora. Copia los últimos seis reels del perfil a la rama `reels-sitio`, desde donde los lee www.eicvconsultores.cl. También publica los reels de `reels_calendario.json` que tengan `"aprobado": true`, uno por día desde las 19:00 de Chile a partir de su fecha. Los videos están en `docs/reels`. Si un envío queda sin confirmar, se bloquea para evitar duplicados: revisar el perfil y corregir `estado_reels.json` en la rama `reels-sitio`.
