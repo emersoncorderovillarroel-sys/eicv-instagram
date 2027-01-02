@@ -1,9 +1,17 @@
 name: Reels EICV
-# Cada hora copia los reels del perfil para www.eicvconsultores.cl y publica los reels con "aprobado": true.
+# Periódicamente copia los reels del perfil para www.eicvconsultores.cl y publica los reels con "aprobado": true.
 on:
   schedule:
-    - cron: '41 * * * *'
+    # UTC. GitHub omite muchas ejecuciones: cuatro intentos por hora en el horario de publicación de Chile.
+    - cron: '7,22,37,52 12-23 * * *'
+    - cron: '7,22,37,52 0-1 * * *'
+    - cron: '41 2-11 * * *'
   workflow_dispatch:
+    inputs:
+      publicar:
+        description: Publicar el reel aprobado que corresponda hoy
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: [reels.py, .github/workflows/reels.yml]
@@ -41,4 +49,5 @@ jobs:
           IG_API_BASE: ${{ vars.IG_API_BASE || 'auto' }}
           IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v26.0' }}
           PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+          PUBLICAR: ${{ inputs.publicar }}
         run: DATOS="$(realpath ../datos)" python reels.py

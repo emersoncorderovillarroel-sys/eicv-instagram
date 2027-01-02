@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent
 CHILE = ZoneInfo('America/Santiago')
 MAX = 6
 LIMITE = 60 * 1024 * 1024
-HORA, HORA_FIN = 9, 13  # horario de Chile en que se publica un reel aprobado
+HORA, HORA_FIN = 9, 22  # horario de Chile en que se publica un reel aprobado
 
 
 def leer(path, vacio):
@@ -91,7 +91,7 @@ def sincronizar(api, datos, descargar=bajar):
 
 
 def pendiente(cal, estado, now):
-    """Reel aprobado que corresponde publicar ahora: uno por día, entre las 9:00 y las 13:00 de Chile."""
+    """Reel aprobado que corresponde publicar ahora: uno por día, entre las 9:00 y las 22:00 de Chile."""
     local = now.astimezone(CHILE)
     if not HORA <= local.hour < HORA_FIN:
         return None
@@ -102,6 +102,14 @@ def pendiente(cal, estado, now):
         if r['item'] not in hechos and r.get('aprobado') is True and r['publish_date'] <= local.date().isoformat():
             return r
     return None
+
+
+def atrasados(cal, estado, now):
+    """Reels aprobados cuyo día ya terminó (o cerró su horario) y que siguen sin publicarse."""
+    local = now.astimezone(CHILE)
+    hoy, hechos = local.date().isoformat(), {x['item'] for x in estado['published']}
+    return [r['item'] for r in cal if r.get('aprobado') is True and r['item'] not in hechos
+            and (r['publish_date'] < hoy or (r['publish_date'] == hoy and local.hour >= HORA_FIN))]
 
 
 def publicar(api, datos, cal, now, persistir=guardar, espera=time.sleep):
@@ -156,9 +164,11 @@ def main():
                     os.getenv('IG_API_VERSION', 'v26.0'), os.getenv('IG_API_BASE', 'auto'))
     api.comprobar_cuenta()
     fallo = None
-    if os.getenv('GITHUB_EVENT_NAME') == 'schedule':
+    cal = leer(ROOT / 'reels_calendario.json', [])
+    evento = os.getenv('GITHUB_EVENT_NAME')
+    if evento == 'schedule' or (evento == 'workflow_dispatch' and os.getenv('PUBLICAR') == 'true'):
         try:
-            publicar(api, datos, leer(ROOT / 'reels_calendario.json', []), datetime.now(timezone.utc))
+            publicar(api, datos, cal, datetime.now(timezone.utc))
         except ErrorSeguro as e:
             fallo = e  # la copia para el sitio continúa aunque falle una publicación
     sincronizar(api, datos)
@@ -170,6 +180,10 @@ def main():
         raise ErrorSeguro(f'El token de Instagram vence en {max(0, int(dias))} días. Hay que generar uno nuevo y reemplazar el secreto IG_ACCESS_TOKEN.')
     if fallo:
         raise fallo
+    # Un reel atrasado hace fallar la ejecución, para que GitHub avise por correo.
+    tarde = atrasados(cal, leer(datos / 'estado_reels.json', {'published': []}), ahora)
+    if tarde:
+        raise ErrorSeguro(f'Reel aprobado sin publicar en su fecha: {tarde}. Ejecutar el flujo Reels EICV con la opción publicar.')
 
 
 if __name__ == '__main__':

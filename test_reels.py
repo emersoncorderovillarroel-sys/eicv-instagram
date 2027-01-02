@@ -32,7 +32,15 @@ class Pruebas(unittest.TestCase):
     def test_sin_aprobar_no_publica(self):
         a = Api(); self.assertIsNone(self.pub(a, False)); self.assertEqual(a.pasos, [])
     def test_fuera_de_hora(self):
-        a = Api(); self.assertIsNone(self.pub(a, True, MANANA.replace(hour=22))); self.assertEqual(a.pasos, [])
+        a = Api(); self.assertIsNone(self.pub(a, True, MANANA.replace(hour=11))); self.assertEqual(a.pasos, [])
+    def test_tarde_publica_y_noche_no(self):
+        self.assertIsNone(self.pub(Api(), True, MANANA.replace(day=29, hour=1)))  # 22:41 del 28
+        self.assertEqual(self.pub(Api(), True, MANANA.replace(hour=23)), '99')  # 20:41
+    def test_atrasados(self):
+        v = {'published': []}; f = lambda ok, e, n: reels.atrasados(self.cal(ok), e, n)
+        self.assertEqual(f(True, v, MANANA), []); self.assertEqual(f(False, v, MANANA.replace(day=30)), [])
+        self.assertEqual(f(True, v, MANANA.replace(day=29)), [1]); self.assertEqual(f(True, v, MANANA.replace(day=29, hour=1)), [1])
+        self.assertEqual(f(True, {'published': [{'item': 1}]}, MANANA.replace(day=30)), [])
     def test_antes_de_fecha(self): self.assertIsNone(self.pub(Api(), True, MANANA.replace(day=27)))
     def test_publica_una_vez(self):
         self.assertEqual(self.pub(Api()), '99'); a = Api(); self.assertIsNone(self.pub(a)); self.assertIsNone(self.pub(a, True, MANANA.replace(day=29))); self.assertEqual(a.pasos, [])
